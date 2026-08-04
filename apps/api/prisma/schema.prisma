@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  createdAt    DateTime      @default(now())
+  notes        Note[]
+  progress     Progress[]
+  quizAttempts QuizAttempt[]
+}
+
+model Source {
+  id            String     @id @default(uuid())
+  type          String
+  url           String     @unique
+  lastCrawledAt DateTime?
+  contentHash   String?
+  documents     Document[]
+}
+
+model Document {
+  id         String  @id @default(uuid())
+  sourceId   String
+  title      String
+  url        String
+  rawText    String
+  chunkCount Int     @default(0)
+  chunks     Chunk[]
+  source     Source  @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+}
+
+model Chunk {
+  id         String                 @id @default(uuid())
+  documentId String
+  content    String
+  embedding  Unsupported("vector(768)")?
+  tokenCount Int                    @default(0)
+  document   Document               @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  notes      Note[]
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  userId    String
+  chunkId   String?
+  content   String
+  tags      String[]
+  createdAt DateTime @default(now())
+  chunk     Chunk?   @relation(fields: [chunkId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Topic {
+  id           String        @id @default(uuid())
+  name         String
+  domain       String
+  progress     Progress[]
+  quizAttempts QuizAttempt[]
+}
+
+model Progress {
+  id            String   @id @default(uuid())
+  userId        String
+  topicId       String
+  status        String   @default("not_started")
+  lastTouchedAt DateTime @default(now()) @updatedAt
+  topic         Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+}
+
+model QuizAttempt {
+  id        String   @id @default(uuid())
+  userId    String
+  topicId   String
+  score     Int
+  answers   Json
+  createdAt DateTime @default(now())
+  topic     Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

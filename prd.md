@@ -70,7 +70,6 @@ ai-documentation-workspace/
 │   └── data-access/            (typed API client hooks)
 ├── ingestion/                  (crawler + embedder scripts)
 ├── prisma/                     (schema + migrations)
-├── docker-compose.yml
 ├── nx.json
 ├── package.json
 └── README.md
@@ -357,7 +356,7 @@ All Gemini calls go through a single LlmProvider interface. No direct SDK calls 
 
 | Phase | Deliverable |
 |---|---|
-| Phase 1 | Nx workspace scaffold, Prisma schema, docker-compose, env scaffolding |
+| Phase 1 | Nx workspace scaffold, Prisma schema, Supabase database setup, env scaffolding |
 | Phase 2 | Ingestion pipeline (crawl, chunk, embed, upsert), GitHub Actions cron |
 | Phase 3 | NestJS REST API — Auth, Chat, Notes, Progress, Quiz modules |
 | Phase 4 | Next.js frontend — Chat UI, Notes panel, Progress dashboard, Quiz UI |
